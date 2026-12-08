@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Compass, Globe, PanelLeftOpen } from 'lucide-react';
+import { Box, Compass, Globe, Loader2, PanelLeftOpen, Route } from 'lucide-react';
 import { createNode } from './algorithms/node.js';
+import { formatKm } from './utils/distance.js';
 import { reverseGeocode } from './utils/osrmService.js';
 import { planRoutes } from './utils/routePlanner.js';
 import { createT } from './utils/translations.js';
@@ -33,7 +34,9 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [is3D, setIs3D] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [focusTrigger, setFocusTrigger] = useState(0);
 
   const requestIdRef = useRef(0);
@@ -277,8 +280,11 @@ export default function App() {
     [metric, result, start, destinations, executePlanRoutes]
   );
 
+  const pointCount = (start ? 1 : 0) + destinations.length;
+  const activeTotalKm = result?.[mode]?.totalDistance;
+
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-slate-100 relative">
+    <div className="h-dvh w-screen flex overflow-hidden bg-slate-100 relative">
       <Sidebar
         lang={lang}
         t={t}
@@ -333,8 +339,18 @@ export default function App() {
               aria-label={t('openSidebar')}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-md text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              <PanelLeftOpen className="w-4 h-4 text-blue-600" />
-              <span>{t('openSidebar')}</span>
+              <PanelLeftOpen className="w-4 h-4 text-blue-600 shrink-0" />
+              <span className="sm:hidden">{t('openSidebarShort')}</span>
+              <span className="hidden sm:inline">{t('openSidebar')}</span>
+              {Number.isFinite(activeTotalKm) ? (
+                <span className="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-bold">
+                  {formatKm(activeTotalKm)} km
+                </span>
+              ) : pointCount > 0 ? (
+                <span className="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-bold">
+                  {pointCount}
+                </span>
+              ) : null}
             </button>
           )}
 
@@ -343,12 +359,74 @@ export default function App() {
             onClick={() => setFocusTrigger((c) => c + 1)}
             title={t('resetFocusITS')}
             aria-label={t('resetFocusITS')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-md text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-md text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
           >
-            <Compass className="w-4 h-4 text-emerald-600" />
+            <Compass className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="hidden sm:inline">{t('resetFocusITS')}</span>
           </button>
         </div>
+
+        {/* Bilah Cepat Khusus Perangkat Mobile (saat panel tertutup & belum ada rute) */}
+        {!sidebarOpen && !result && (
+          <div className="md:hidden absolute bottom-3 left-3 right-14 z-20 pb-[env(safe-area-inset-bottom)]">
+            <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setPickMode('start')}
+                    className={`px-2 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                      pickMode === 'start'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-slate-600'
+                    }`}
+                  >
+                    {t('pickStart')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPickMode('destination')}
+                    className={`px-2 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                      pickMode === 'destination'
+                        ? 'bg-red-600 text-white shadow-xs'
+                        : 'text-slate-600'
+                    }`}
+                  >
+                    {t('pickDest')}
+                  </button>
+                </div>
+
+                {start && destinations.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleCalculate}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer shrink-0"
+                  >
+                    {loading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Route className="w-3.5 h-3.5" />
+                    )}
+                    <span>{loading ? t('calculatingRoute') : t('calculateRoute')}</span>
+                  </button>
+                )}
+              </div>
+
+              {(!start || destinations.length === 0) && (
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  {pickMode === 'start'
+                    ? t('mapClickHintStart')
+                    : t('mapClickHintDest', { max: MAX_DESTINATIONS })}
+                </p>
+              )}
+
+              {error && (
+                <p className="text-[11px] text-red-600 font-medium leading-snug">{error}</p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Kontrol Mengambang Kanan-Atas (Switch Bahasa ID/EN & Toggle 2D/3D) */}
         <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-2">

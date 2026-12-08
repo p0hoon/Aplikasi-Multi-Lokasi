@@ -9,6 +9,10 @@ body,
   padding: 0;
 }
 
+#root {
+  height: 100dvh;
+}
+
 /* Custom scrollbar untuk sidebar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

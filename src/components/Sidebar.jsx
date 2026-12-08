@@ -191,35 +191,48 @@ export default function Sidebar({
   }
 
   return (
-    <aside
-      className={`fixed inset-y-0 left-0 z-30 flex flex-col bg-slate-50 border-r border-slate-200 shadow-xl transition-all duration-300 ease-in-out md:static md:shadow-none ${
-        isOpen
-          ? 'w-[90vw] max-w-96 md:w-96 translate-x-0 opacity-100'
-          : 'w-0 -translate-x-full md:translate-x-0 md:w-0 overflow-hidden border-r-0 opacity-0 pointer-events-none'
-      }`}
-      aria-hidden={!isOpen}
-    >
-      {/* Header Sidebar */}
-      <div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-slate-200 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
-            <Navigation className="w-4.5 h-4.5" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-sm font-bold text-slate-900 truncate">{t('appTitle')}</h1>
-            <p className="text-[11px] text-slate-500 truncate">{t('appSubtitle')}</p>
-          </div>
-        </div>
-        <button
-          type="button"
+    <>
+      {isOpen && (
+        <div
           onClick={onClose}
-          title={t('collapseSidebar')}
-          aria-label={t('collapseSidebar')}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-      </div>
+          className="fixed inset-0 z-25 bg-slate-900/25 backdrop-blur-[1px] md:hidden"
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-x-0 bottom-0 z-30 flex flex-col bg-slate-50 border-t border-slate-200 rounded-t-2xl shadow-2xl max-h-[68dvh] pb-[env(safe-area-inset-bottom)] transition-all duration-300 ease-in-out md:static md:inset-auto md:h-full md:max-h-none md:rounded-none md:border-t-0 md:border-r md:pb-0 md:shadow-none ${
+          isOpen
+            ? 'translate-y-0 opacity-100 md:w-96'
+            : 'translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:w-0 md:overflow-hidden md:border-r-0'
+        }`}
+        aria-hidden={!isOpen}
+      >
+        {/* Drag handle indikator Bottom Sheet di perangkat mobile */}
+        <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2 mb-0.5 shrink-0 md:hidden" />
+
+        {/* Header Sidebar */}
+        <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shrink-0 rounded-t-2xl md:rounded-none">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <Navigation className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-sm font-bold text-slate-900 truncate">{t('appTitle')}</h1>
+              <p className="text-[11px] text-slate-500 truncate">{t('appSubtitle')}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            title={t('collapseSidebar')}
+            aria-label={t('collapseSidebar')}
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5 md:hidden" />
+            <ChevronLeft className="w-5 h-5 hidden md:block" />
+          </button>
+        </div>
 
       {/* Konten Scrollable */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
@@ -392,7 +405,12 @@ export default function Sidebar({
             ) : (
               <button
                 type="button"
-                onClick={() => onChangePickMode('start')}
+                onClick={() => {
+                  onChangePickMode('start');
+                  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                    onClose();
+                  }
+                }}
                 className="w-full text-left text-xs text-slate-500 border border-dashed border-emerald-300 bg-emerald-50/30 hover:bg-emerald-50/70 rounded-xl p-2.5 transition-colors cursor-pointer"
               >
                 {t('startPlaceholder')}
@@ -906,6 +924,7 @@ export default function Sidebar({
           </section>
         )}
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

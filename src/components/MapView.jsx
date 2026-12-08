@@ -660,9 +660,9 @@ export default function MapView({
         )}
       </div>
 
-      {/* Panel Simulasi Perjalanan Mengambang (Bawah-Tengah) */}
+      {/* Panel Simulasi Perjalanan Mengambang (Bawah-Tengah, aman dari tombol zoom di HP) */}
       {activeRoute && pathIndex.coords.length >= 2 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-lg bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg px-4 py-3 space-y-2">
+        <div className="absolute bottom-3 left-3 right-14 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-1.5rem)] sm:max-w-lg z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg px-3 py-2.5 sm:px-4 sm:py-3 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <button
