@@ -1,286 +1,164 @@
-# Aplikasi Web Navigasi Multi-Tujuan (Multi-Stop Route Planner)
+# Navigasi Multi-Tujuan
 
-🌐 **Demo Online:** https://p0hoon.github.io/Aplikasi-Multi-Lokasi/
+Aplikasi web navigasi multi-lokasi dan multi-tujuan (mirip fitur *multi-stop* Grab/Gojek) untuk tugas mata kuliah Struktur Data. Aplikasi ini dipakai untuk membandingkan penentuan urutan rute **Sesuai Urutan (Sequential)** dan algoritma **Greedy Nearest Neighbor** di peta 2D/3D dengan titik fokus awal di sekitar Kampus ITS Surabaya (`-7.282356, 112.794925`).
 
-Aplikasi web navigasi interaktif multi-lokasi dan multi-tujuan (serupa fitur *multi-stop* pada layanan ride-hailing seperti Grab/Gojek) yang dibangun untuk tugas mata kuliah **Struktur Data**. Aplikasi ini memvisualisasikan perbandingan penentuan urutan rute antara pendekatan **Sesuai Urutan (Sequential)** dan algoritma **Greedy Nearest Neighbor** pada peta 2D/3D yang berfokus otomatis ke area **Kampus ITS Surabaya** (`-7.282356, 112.794925`).
+Demo online: https://p0hoon.github.io/Aplikasi-Multi-Lokasi/
 
----
+## Demo / Simulasi
 
-## ✨ Fitur Utama
+<!-- Ganti file docs/demo.gif dan tautan di bawah dengan rekaman layar aplikasi -->
+![Demo aplikasi](docs/demo.gif)
 
-1. **Manajemen Titik Lokasi Interaktif:**
-   - Menentukan **1 Titik Awal (Start)** berpin hijau dan hingga **15 Titik Tujuan (Destinations)** berpin merah bernomor urut melalui klik langsung pada peta atau kotak pencarian alamat (**Nominatim OSM**).
-   - Mendukung *drag-and-drop* marker langsung di peta, ubah urutan tujuan (tombol ▲/▼ atau *drag-and-drop* kartu di sidebar), hapus titik individual, serta *Reset Semua*.
-2. **Peta Vektor 2D & 3D (MapLibre GL JS + OpenFreeMap):**
-   - Mendukung **Toggle Mode 2D (`pitch 0°`)** dan **Mode 3D (`pitch 60°` + bangunan 3D *extrusion*)**.
-   - Tombol cepat **Fokus ke Kampus ITS** untuk mengembalikan kamera ke area ITS Surabaya.
-3. **Dua Mode Perhitungan Rute:**
-   - **Sesuai Urutan (Sequential):** Mengunjungi seluruh titik tepat sesuai urutan input pengguna.
-   - **Otomatis (Greedy Nearest Neighbor):** Dari posisi saat ini selalu memilih titik tujuan terdekat yang belum dikunjungi hingga seluruh titik selesai.
-4. **Dua Pilihan Basis Jarak untuk Algoritma Greedy:**
-   - **Jalan Raya (`OSRM Table API`):** Memakai matriks jarak tempuh jalan raya aktual untuk menentukan tetangga terdekat.
-   - **Garis Lurus (`Haversine Formula`):** Memakai jarak koordinat geografis langsung untuk memilih urutan Greedy, lalu menggambar rute jalan rayanya melalui OSRM (atau garis lurus jika offline).
-   - Dilengkapi **fallback otomatis ke Haversine** apabila OSRM API sedang offline atau terkena pembatasan (*rate limit*).
-5. **Analisis, Perbandingan, & Transparansi Struktur Data:**
-   - Garis rute aktif (biru solid) dan rute pembanding (abu-abu putus-putus) di peta, lengkap dengan lencana urutan kunjungan (`#1`, `#2`, ...) pada marker.
-   - Rincian jarak (km) dan estimasi waktu tiap segmen, total jarak keseluruhan, serta **kartu perbandingan efisiensi** (selisih km & persentase).
-   - Panel lipat (*accordion*) **Log Langkah Greedy** dan **Distance Matrix N × N** untuk memudahkan presentasi dan pembelajaran.
-6. **Simulasi Perjalanan & Dwibahasa (ID / EN):**
-   - Kontrol **Mulai / Jeda / Ulang**, pengatur kecepatan (`1x`, `2x`, `4x`), *progress bar*, penghitung jarak tempuh, dan opsi **Ikuti kendaraan**.
-   - Tombol **Switch Bahasa `ID | EN`** di pojok kanan atas yang mengubah seluruh label antarmuka.
+[Link video demo](https://example.com/ganti-dengan-tautan-video-demo)
 
----
+## Fitur
 
-## 🛠️ Tech Stack
+- Pilih 1 titik awal (pin hijau `S`) dan sampai 15 titik tujuan (pin merah bernomor) lewat klik di peta atau pencarian tempat (Nominatim OSM).
+- Geser posisi pin langsung di peta (*drag*), ubah urutan daftar tujuan (tombol naik/turun atau *drag* kartu), hapus per titik, atau reset semua.
+- Toggle tampilan peta 2D (`pitch 0°`) dan 3D (`pitch 60°` dengan bangunan 3D) plus tombol kembali ke fokus Kampus ITS.
+- Dua mode penentuan rute: **Sesuai Urutan** (mengikuti input) dan **Otomatis / Greedy Nearest Neighbor** (selalu ambil tujuan terdekat yang belum dikunjungi).
+- Dua pilihan basis jarak untuk Greedy: jarak jalan raya lewat **OSRM Table API** atau jarak garis lurus **Haversine** (sekalian jadi *fallback* otomatis kalau OSRM lagi offline atau kena limit).
+- Menampilkan rute aktif (garis biru) dan pembandingnya (garis abu-abu putus-putus), lencana urutan kunjungan (`#1`, `#2`, ...) di marker, rincian jarak per ruas, kartu perbandingan selisih km/persentase, log langkah Greedy, dan tabel Distance Matrix.
+- Simulasi kendaraan menyusuri rute (Play/Pause/Reset, kecepatan `1x`/`2x`/`4x`, dan opsi ikuti kamera).
+- Switch bahasa `ID | EN` di pojok kanan atas, serta tampilan *bottom sheet* dan *quick-bar* yang rapi saat dibuka dari HP.
 
-| Kategori | Teknologi / Layanan | Versi / Keterangan |
-| :--- | :--- | :--- |
-| **Frontend Framework** | React | `^19.3.1` (JavaScript murni, tanpa TypeScript) |
-| **Build Tool** | Vite | `^8.4.2` |
-| **Styling** | Tailwind CSS (`@tailwindcss/vite`) | `^4.3.5` (v4) |
-| **Peta Interaktif** | MapLibre GL JS | `^6.21.0` + tile vektor **OpenFreeMap** (`liberty`) |
-| **Ikon UI** | Lucide React | `^1.89.0` |
-| **Routing & Matriks Jalan** | OSRM Public API | `route/v1/driving` & `table/v1/driving` |
-| **Geocoding Alamat** | Nominatim OSM API | `search` & `reverse` (format `jsonv2`) |
+## Tech Stack
 
----
+- React + Vite (JavaScript murni)
+- Tailwind CSS
+- MapLibre GL JS + vektor tile OpenFreeMap (`liberty`)
+- OSRM Public API (`route` dan `table`)
+- Nominatim OSM API (pencarian tempat & *reverse geocoding*)
+- Lucide React (ikon)
 
-## 📁 Struktur Folder
+## Struktur Folder
+
+Logika struktur data dan algoritma dipisah di `src/algorithms/` dan `src/utils/` biar gampang dibaca dan dijelaskan:
 
 ```text
 Proyek2 Strukdat/
-├── index.html                        # Entry HTML aplikasi
-├── package.json                      # Konfigurasi dependensi dan skrip npm
-├── vite.config.js                    # Konfigurasi Vite + React + Tailwind v4
-├── README.md                         # Dokumentasi proyek
+├── index.html
+├── package.json
+├── vite.config.js
 ├── scripts/
-│   └── test-algorithms.mjs           # Pengujian unit otomatis algoritma & utilitas
+│   └── test-algorithms.mjs       # Unit test algoritma & fungsi jarak
 └── src/
-    ├── main.jsx                      # Titik masuk React & CSS global
-    ├── index.css                     # Tailwind CSS + styling marker kustom & animasi
-    ├── App.jsx                       # Manajemen state global & tata letak utama
+    ├── main.jsx
+    ├── index.css                 # Styling Tailwind + CSS marker & animasi
+    ├── App.jsx                   # State utama & layout desktop/mobile
     ├── algorithms/
-    │   ├── node.js                   # Konstruktor struktur data simpul (LocationNode)
-    │   ├── sequentialRouter.js       # Logika Mode 1: Rute Sesuai Urutan O(N)
-    │   └── greedyRouter.js           # Logika Mode 2: Greedy Nearest Neighbor O(N²)
+    │   ├── node.js               # Struktur data Node lokasi
+    │   ├── sequentialRouter.js   # Mode 1: rute sesuai urutan O(N)
+    │   └── greedyRouter.js       # Mode 2: Greedy Nearest Neighbor O(N²)
     ├── utils/
-    │   ├── distance.js               # Rumus Haversine, Distance Matrix 2D, formatter km/durasi
-    │   ├── osrmService.js            # Integrasi OSRM Route, OSRM Table, & Nominatim
-    │   ├── routePlanner.js           # Orkestrator kalkulasi kedua mode & fallback otomatis
-    │   ├── animation.js              # Indeks jalur kumulatif & interpolasi bearing kendaraan
-    │   └── translations.js           # Kamus teks dwibahasa Indonesia (ID) & Inggris (EN)
+    │   ├── distance.js           # Rumus Haversine, matriks jarak, formatter km/waktu
+    │   ├── osrmService.js        # Request ke OSRM & Nominatim
+    │   ├── routePlanner.js       # Gabungkan perhitungan rute + fallback otomatis
+    │   ├── animation.js          # Interpolasi posisi & arah kendaraan
+    │   └── translations.js       # Kamus label ID dan EN
     └── components/
-        ├── MapView.jsx               # Peta MapLibre 2D/3D, marker, polyline, & simulasi kendaraan
-        └── Sidebar.jsx               # Kontrol pencarian, manajemen titik, mode, & hasil rute
+        ├── MapView.jsx           # Peta MapLibre 2D/3D, marker, polyline, simulasi
+        └── Sidebar.jsx           # Panel kontrol & hasil (sidebar desktop / bottom sheet HP)
 ```
 
----
+## Struktur Data & Algoritma
 
-## 🧠 Struktur Data yang Digunakan
-
-Seluruh logika graf dan struktur data dipisahkan di folder `src/algorithms/` dan `src/utils/` agar mudah dipelajari:
+### Struktur Data yang Dipakai
 
 1. **Node (`src/algorithms/node.js`)**
-   Merepresentasikan satu simpul (*vertex*) lokasi pada graf navigasi dengan properti:
-   - `id`: pengenal unik simpul (`string`).
-   - `type`: peran simpul (`'start'` atau `'destination'`).
-   - `name`: nama tempat atau alamat hasil geocoding.
-   - `lat`, `lng`: koordinat geografis dalam derajat desimal.
-
+   Setiap titik di peta disimpan sebagai objek `{ id, type, name, lat, lng }`, dengan `type` bernilai `'start'` atau `'destination'`.
 2. **Array / List (`nodes`, `routeOrder`, `segments`)**
-   - `nodes`: daftar berurutan `[Start, Tujuan_1, Tujuan_2, ..., Tujuan_k]` dengan panjang $N$. Indeks `0` selalu merepresentasikan titik **Start**.
-   - `routeOrder`: array berisi urutan indeks simpul yang dikunjungi, misalnya `[0, 3, 1, 2]` yang berarti rute berjalan `Start -> Tujuan 3 -> Tujuan 1 -> Tujuan 2`.
-   - `segments`: daftar ruas perjalanan `{ fromIndex, toIndex, matrixDistance, distance, duration }`.
+   `nodes` berisi `[Start, Tujuan1, Tujuan2, ...]` dengan indeks `0` selalu titik awal. Hasil urutan kunjungan disimpan di `routeOrder`, misalnya `[0, 3, 1, 2]` (artinya `Start -> Tujuan 3 -> Tujuan 1 -> Tujuan 2`).
+3. **Set (`visited` di `src/algorithms/greedyRouter.js`)**
+   Dipakai oleh Greedy (`new Set([0])`) untuk menandai indeks mana saja yang sudah dilewati. Cek `!visited.has(j)` dan tambah `visited.add(bestIndex)` berjalan dalam `O(1)`.
+4. **Distance Matrix (`matrix`, array 2D `N × N`)**
+   Menyimpan jarak antar semua pasangan simpul dalam satuan meter. Contoh matriks 4 simpul:
 
-3. **Set (`visited` pada `src/algorithms/greedyRouter.js`)**
-   Struktur data `Set` (`const visited = new Set([0])`) digunakan oleh algoritma Greedy untuk melacak indeks simpul yang telah dikunjungi. Pengecekan `!visited.has(j)` dan penambahan `visited.add(bestIndex)` berjalan dalam waktu rata-rata **$O(1)$**, sehingga sangat efisien dan bersih secara semantik.
-
-4. **Distance Matrix / Adjacency Matrix (`matrix` 2D Array)**
-   Graf berbobot lengkap (*complete weighted graph*) direpresentasikan dalam array 2 dimensi berukuran $N \times N$ berisi jarak antar setiap pasangan titik dalam satuan **meter**:
-
-   | Simpul | `S` (0) | `1` (Dest 1) | `2` (Dest 2) | `3` (Dest 3) |
+   | Simpul | S (0) | 1 | 2 | 3 |
    | :--- | :---: | :---: | :---: | :---: |
-   | **`S` (0)** | `0` | `5000` | `3000` | `1000` |
-   | **`1` (Dest 1)** | `5000` | `0` | `1500` | `6000` |
-   | **`2` (Dest 2)** | `3000` | `1500` | `0` | `1200` |
-   | **`3` (Dest 3)** | `1000` | `6000` | `1200` | `0` |
+   | **S (0)** | 0 | 5000 | 3000 | 1000 |
+   | **1** | 5000 | 0 | 1500 | 6000 |
+   | **2** | 3000 | 1500 | 0 | 1200 |
+   | **3** | 1000 | 6000 | 1200 | 0 |
 
-   - Untuk basis **Haversine**, matriks selalu bersifat **simetris** (`matrix[i][j] === matrix[j][i]`) dengan diagonal bernilai `0`.
-   - Untuk basis **Jalan Raya (OSRM)**, matriks dapat bersifat **asimetris** (`matrix[i][j] ≠ matrix[j][i]`) akibat aturan jalan satu arah (*one-way*) atau putar balik (*U-turn*).
+   Kalau pakai Haversine, matriks ini selalu simetris (`matrix[i][j] === matrix[j][i]`). Kalau pakai jalan raya OSRM, nilainya bisa beda arah pergi vs pulang karena ada jalan satu arah atau putar balik.
 
----
+### Alur Sequential vs Greedy Nearest Neighbor
 
-## ⚙️ Alur Algoritma & Pseudocode
+Mode **Sequential** tidak melakukan pencarian apa pun — cukup menyusun `routeOrder = [0, 1, ..., N - 1]` lalu menjumlahkan jarak antar titik berurutan.
 
-### Diagram Alir Greedy Nearest Neighbor
+Mode **Greedy Nearest Neighbor** mulai dari titik `0` (`current = 0`), lalu di tiap langkah memindai semua simpul yang belum ada di `visited` untuk mencari jarak terdekat berikutnya:
 
 ```mermaid
 flowchart TD
-    A["Mulai: Terima Array nodes dan Distance Matrix N x N"] --> B["Inisialisasi visited = Set({0}), routeOrder = [0], current = 0"]
-    B --> C{"Apakah visited.size < N ?"}
-    C -- Tidak --> H["Selesai: Kembalikan routeOrder, segments, steps"]
-    C -- Ya --> D["Scan semua indeks j (0..N-1) yang belum ada di visited"]
-    D --> E["Pilih j dengan bobot matrix[current][j] terkecil (strict <)"]
-    E --> F["Tambahkan j ke visited dan routeOrder"]
-    F --> G["Catat segmen (current -> j), perbarui current = j"]
-    G --> C
+    A["Mulai dengan nodes dan Distance Matrix N x N"] --> B["Set visited = {0}, routeOrder = [0], current = 0"]
+    B --> C{"visited.size < N ?"}
+    C -- Tidak --> G["Kembalikan routeOrder, segments, steps"]
+    C -- Ya --> D["Cek semua indeks j yang belum ada di visited"]
+    D --> E["Ambil j dengan matrix[current][j] terkecil"]
+    E --> F["Masukkan j ke visited & routeOrder, lalu current = j"]
+    F --> C
 ```
 
-### Pseudocode Mode 1: Sequential (`sequentialRouter.js`)
+Pseudocode singkatnya:
 
 ```text
 FUNCTION computeSequentialRoute(nodes, matrix):
-    n <- length(nodes)
-    routeOrder <- [0, 1, 2, ..., n - 1]
-    segments <- []
-    decisionTotal <- 0
+    routeOrder <- [0, 1, ..., length(nodes) - 1]
+    FOR i <- 0 TO length(routeOrder) - 2:
+        catat segmen (routeOrder[i] -> routeOrder[i + 1]) dan tambah total jarak
+    RETURN routeOrder, segments, decisionTotal
 
-    FOR i FROM 0 TO n - 2:
-        fromIndex <- routeOrder[i]
-        toIndex <- routeOrder[i + 1]
-        dist <- matrix[fromIndex][toIndex]
-        APPEND { fromIndex, toIndex, matrixDistance: dist } TO segments
-        decisionTotal <- decisionTotal + dist
-
-    RETURN { routeOrder, segments, decisionTotal }
-```
-
-### Pseudocode Mode 2: Greedy Nearest Neighbor (`greedyRouter.js`)
-
-```text
 FUNCTION computeGreedyRoute(nodes, matrix):
-    n <- length(nodes)
     visited <- SET(0)
     routeOrder <- [0]
     current <- 0
-    decisionTotal <- 0
-
-    WHILE size(visited) < n:
-        bestIndex <- -1
-        minDistance <- INFINITY
-
-        FOR j FROM 0 TO n - 1:
-            IF j IN visited: CONTINUE
-            IF matrix[current][j] < minDistance:
-                minDistance <- matrix[current][j]
-                bestIndex <- j
-
-        ADD bestIndex TO visited
-        APPEND bestIndex TO routeOrder
-        RECORD segment (current -> bestIndex, minDistance)
-        decisionTotal <- decisionTotal + minDistance
-        current <- bestIndex
-
-    RETURN { routeOrder, segments, decisionTotal, steps }
+    WHILE size(visited) < length(nodes):
+        cari j di luar visited dengan matrix[current][j] terkecil
+        tambahkan j ke visited dan routeOrder
+        catat segmen (current -> j) dan langkah kandidat
+        current <- j
+    RETURN routeOrder, segments, decisionTotal, steps
 ```
 
----
+### Basis Jarak OSRM vs Haversine & Fallback
 
-## 🛣️ Perbandingan Basis Jarak: OSRM vs Haversine
+- **Jalan Raya (OSRM):** Menghitung jarak asli mengikuti jalan raya, belokan, dan aturan satu arah lewat `router.project-osrm.org`.
+- **Garis Lurus (Haversine):** Menghitung jarak lengkung permukaan Bumi langsung antar koordinat (`R = 6.371.000 m`) secara lokal tanpa internet. Jalur yang digambar di peta tetap dimintakan rute jalannya ke OSRM supaya kelihatan bedanya.
+- **Fallback Otomatis:** Kalau OSRM Table API error/limit (atau ada sel bernilai `null`), matriks jarak langsung diganti dengan Haversine dan muncul notifikasi peringatan di panel. Kalau OSRM Route API yang gagal, peta menggambar garis lurus antar titik.
 
-| Aspek | Jalan Raya (`OSRM Table & Route API`) | Garis Lurus (`Rumus Haversine`) |
-| :--- | :--- | :--- |
-| **Cara Perhitungan** | Menelusuri graf jaringan jalan raya aktual (belokan, simpangan, putar balik). | Menghitung jarak lengkung bola Bumi antar dua koordinat `(lat, lng)` memakai radius Bumi $R = 6.371.000\text{ m}$. |
-| **Jalan Satu Arah / Sungai** | Memperhitungkan jalan satu arah, jembatan, dan akses kendaraan bermotor. | Mengabaikan jalan raya dan hambatan fisik (menarik garis lurus melintasi bangunan/sungai). |
-| **Simetri Matriks** | Bisa asimetris (`d(A, B) ≠ d(B, A)`). | Selalu simetris (`d(A, B) = d(B, A)`). |
-| **Ketergantungan Jaringan** | Membutuhkan koneksi internet ke server publik `router.project-osrm.org`. | Berjalan **100% lokal** di browser tanpa koneksi internet. |
-| **Peran di Aplikasi** | Menjadi basis jarak utama untuk skenario navigasi berkendara nyata. | Menjadi opsi pembanding pembelajaran sekaligus **fallback otomatis**. |
+### Kompleksitas Waktu (Big-O)
 
-### Mekanisme Fallback Otomatis
+Dengan `N` jumlah seluruh titik (`1` Start + `N - 1` tujuan):
 
-1. Jika pengguna memilih basis **Jalan Raya (OSRM)** tetapi API `table/v1/driving` gagal (offline, timeout, atau *rate limit*), aplikasi otomatis menghitung matriks keputusan menggunakan `buildHaversineMatrix(nodes)` dan menampilkan peringatan fallback pada panel hasil.
-2. Jika suatu sel pada matriks OSRM bernilai `null`, sel tersebut otomatis diisi dengan jarak Haversine agar algoritma Greedy tidak terhenti.
-3. Jika API `route/v1/driving` gagal saat menggambar *polyline*, aplikasi otomatis menggambar garis lurus antar titik dengan jarak segmen Haversine.
+- **Sequential Router:** `O(N)` — hanya satu kali loop sepanjang `N - 1` segmen.
+- **Build Haversine Matrix:** `O(N²)` — mengisi pasangan segitiga atas matriks berukuran `N × N`.
+- **Greedy Nearest Neighbor:** `O(N²)` — loop luar berjalan `N - 1` kali, masing-masing memindai kandidat tersisa hingga `N` simpul memakai pengecekan `Set.has()` (`O(1)`), total `N(N - 1)/2` perbandingan.
 
----
+> **Catatan tentang hasil Greedy:**
+> Masalah mencari rute terpendek melewati banyak titik merupakan variasi *Travelling Salesman Problem* (TSP) yang bersifat **NP-hard**. Karena Greedy selalu memilih jarak terdekat saat ini tanpa melihat langkah setelahnya, hasilnya tidak selalu paling pendek secara keseluruhan. Misalnya dari Start `S`, tujuan `A` berjarak `1.0 km` ke barat dan `B` `1.1 km` ke timur, sedangkan `C` dan `D` juga berada di timur dekat `B`. Greedy akan ke `A` dulu lalu balik jauh ke timur, sehingga total jaraknya bisa lebih panjang daripada ke gugusan timur lebih dulu (atau bahkan kadang lebih panjang dari urutan input saat pakai Haversine di area yang dipisahkan sungai/danau).
 
-## 📊 Analisis Kompleksitas Waktu & Ruang (Big-O)
+## Cara Menjalankan
 
-Misalkan $N$ adalah total jumlah simpul lokasi ($1\text{ Start} + (N-1)\text{ Destinations}$):
-
-| Operasi / Algoritma | Kompleksitas Waktu | Kompleksitas Ruang | Penjelasan |
-| :--- | :---: | :---: | :--- |
-| **Sequential Router** | **$O(N)$** | $O(N)$ | Melakukan satu kali iterasi linear sebanyak $N - 1$ segmen untuk menyusun urutan `[0..N-1]` dan menjumlahkan bobot matriks. |
-| **Build Haversine Matrix** | **$O(N^2)$** | $O(N^2)$ | Menghitung pasangan unik $\frac{N(N-1)}{2}$ pada segitiga atas matriks jarak dan menyalinnya ke sisi simetris. |
-| **Greedy Nearest Neighbor** | **$O(N^2)$** | $O(N)$ *(di luar matriks)* | Loop luar berjalan $N - 1$ kali. Pada iterasi ke-$k$, algoritma memindai hingga $N$ simpul dengan pengecekan `Set.has()` ($O(1)$), menghasilkan $\sum_{k=1}^{N-1} k = \frac{N(N-1)}{2} \in O(N^2)$ perbandingan. |
-
-> **Catatan Keterbatasan Algoritma Greedy (NP-Hard):**
-> Pencarian rute kunjungan terpendek (*Travelling Salesman Problem / Hamiltonian Path*) tergolong permasalahan **NP-hard**. Algoritma **Greedy Nearest Neighbor** hanya membuat keputusan optimal secara **lokal** pada setiap langkah, sehingga **tidak selalu menjamin rute terpendek secara global**.
->
-> **Contoh kasus:** Jika dari titik awal `S`, tujuan `A` berjarak `1.0 km` ke arah barat dan `B` berjarak `1.1 km` ke arah timur, Greedy akan pergi ke `A` terlebih dahulu lalu terpaksa berbalik jauh menuju `B` dan tujuan lain di timur (`C`, `D`), yang total akhirnya bisa lebih panjang dibandingkan langsung menuju gugusan timur terlebih dahulu atau dibandingkan rute *Sequential*. Ketika basis **Haversine** dipakai untuk mengukur jarak jalan raya, jarak garis lurus yang dekat (misal terpisah sungai/danau) juga dapat membuat Greedy memilih belokan jalan raya yang lebih memutar.
-
----
-
-## 🚀 Panduan Instalasi & Menjalankan Aplikasi
-
-### Prasyarat
-- **Node.js** versi **≥ 20** (teruji menggunakan Node.js v26.14.0 LTS dan npm 11.21.3).
-
-### Langkah Menjalankan
+Prasyarat: **Node.js ≥ 20**.
 
 ```bash
-# 1. Pasang seluruh dependensi proyek
 npm install
-
-# 2. Jalankan server pengembangan lokal (Vite)
 npm run dev
 ```
 
-Setelah server berjalan, buka browser dan akses **`http://localhost:5173`**.
-
-### Perintah Lainnya
+Buka `http://localhost:5173` di browser. Perintah lain yang tersedia:
 
 ```bash
-# Menjalankan unit test algoritma (Haversine, Matrix, Sequential, Greedy, Animasi)
-npm run test:algo
-
-# Membangun aplikasi untuk produksi (folder dist/)
-npm run build
-
-# Mempratinjau hasil build produksi secara lokal
-npm run preview
+npm run test:algo   # jalankan unit test algoritma & utilitas
+npm run build       # build produksi ke folder dist/
+npm run preview     # cek hasil build produksi secara lokal
 ```
 
----
+Catatan untuk Windows: jika PowerShell memblokir perintah `npm` karena *execution policy* pada `npm.ps1`, gunakan `npm.cmd` (mis. `npm.cmd run dev`) atau jalankan lewat Command Prompt (`cmd`). Setiap *push* ke branch `main` juga otomatis menjalankan `test:algo`, build, dan deploy ke GitHub Pages lewat `.github/workflows/deploy.yml`.
 
-## 🎬 Video Simulasi Interaktif / GIF Demo
+## Catatan & Sumber Data
 
-<!--
-PETUNJUK MENYEMATKAN DEMO:
-1. Rekam layar interaksi aplikasi (pilih titik di Kampus ITS, toggle 2D/3D, bandingkan Sequential vs Greedy, dan jalankan simulasi kendaraan).
-2. Konversi rekaman menjadi GIF dan simpan sebagai `docs/demo.gif`, atau unggah video ke YouTube / Google Drive.
-3. Ganti tautan placeholder di bawah ini dengan tautan/file demo Anda yang sebenarnya.
--->
-
-![Demo Aplikasi Navigasi Multi-Tujuan](docs/demo.gif)
-
-- 📹 **Tautan Video Demo Lengkap:** [Tonton Video Simulasi Interaktif di Sini](https://example.com/ganti-dengan-tautan-video-demo)
-
----
-
-## 🌍 Deploy ke GitHub Pages
-
-Aplikasi ini sudah dilengkapi workflow GitHub Actions di `.github/workflows/deploy.yml` untuk membangun dan mempublikasikan situs secara otomatis ke **GitHub Pages** (`https://p0hoon.github.io/Aplikasi-Multi-Lokasi/`) pada setiap *push* ke branch `main`.
-
-1. **Pengaturan Awal (sekali saja):** Buka repository di GitHub → **Settings** → **Pages** → pada bagian *Build and deployment*, ubah **Source** menjadi **GitHub Actions**.
-2. **Pantau Proses Deploy:** Buka tab **Actions** pada repository untuk melihat status *workflow* **Deploy to GitHub Pages** hingga berstatus hijau (sukses).
-3. **Akses Aplikasi:** Setelah proses deploy selesai, buka https://p0hoon.github.io/Aplikasi-Multi-Lokasi/ langsung melalui browser.
-
----
-
-## 🔧 Troubleshooting
-
-1. **PowerShell memblokir perintah `npm` (`File npm.ps1 cannot be loaded because running scripts is disabled on this system`):**
-   - Jalankan perintah menggunakan `npm.cmd` (misalnya `npm.cmd install`, `npm.cmd run dev`, `npm.cmd run test:algo`) atau jalankan melalui **Command Prompt (`cmd`)**.
-2. **Server Demo Publik OSRM Terkena Rate-Limit / Tidak Merespons:**
-   - Server demo publik `router.project-osrm.org` memiliki batas permintaan. Aplikasi hanya memanggil API saat tombol **Hitung Rute** ditekan atau saat **Basis Jarak** diganti (ketika hasil sudah ada), dan akan otomatis beralih ke kalkulasi lokal **Haversine** jika server gagal merespons.
-3. **Konfigurasi Worker MapLibre GL v6 di Vite 8:**
-   - MapLibre GL JS v6 memuat berkas `maplibre-gl-worker.mjs` relatif terhadap `import.meta.url`. Di dalam `src/components/MapView.jsx`, URL worker diatur secara eksplisit menggunakan `import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'` dan `maplibregl.setWorkerUrl(maplibreWorkerUrl)` agar rendering peta vektor berjalan mulus baik pada mode `vite dev` maupun `vite build`.
-
----
-
-## 📄 Kredit & Kebijakan Penggunaan API
-
-- **Data Peta:** © Kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), gaya peta & vektor tile oleh [OpenFreeMap](https://openfreemap.org/).
-- **Mesin Routing:** [OSRM (Open Source Routing Machine)](https://project-osrm.org/).
-- **Geocoding (Nominatim Usage Policy):** Pencarian lokasi hanya dikirim secara eksplisit ketika pengguna menekan **Enter** atau mengklik tombol **Cari** (tanpa *autocomplete* per ketukan tombol) untuk mematuhi kebijakan penggunaan server publik Nominatim OSM.
+- Peta dasar dan label oleh OpenStreetMap & OpenFreeMap.
+- Routing jalan raya oleh OSRM (`router.project-osrm.org`).
+- Geocoding alamat oleh Nominatim OSM (pencarian hanya dikirim saat tombol Cari / Enter ditekan, tanpa *autocomplete* per ketukan tombol).
