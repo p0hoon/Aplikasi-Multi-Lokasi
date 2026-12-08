@@ -4,13 +4,6 @@ Aplikasi web navigasi multi-lokasi dan multi-tujuan (mirip fitur *multi-stop* Gr
 
 Demo online: https://p0hoon.github.io/Aplikasi-Multi-Lokasi/
 
-## Demo / Simulasi
-
-<!-- Ganti file docs/demo.gif dan tautan di bawah dengan rekaman layar aplikasi -->
-![Demo aplikasi](docs/demo.gif)
-
-[Link video demo](https://example.com/ganti-dengan-tautan-video-demo)
-
 ## Fitur
 
 - Pilih 1 titik awal (pin hijau `S`) dan sampai 15 titik tujuan (pin merah bernomor) lewat klik di peta atau pencarian tempat (Nominatim OSM).
