@@ -1,5 +1,7 @@
 # Aplikasi Web Navigasi Multi-Tujuan (Multi-Stop Route Planner)
 
+🌐 **Demo Online:** https://p0hoon.github.io/Aplikasi-Multi-Lokasi/
+
 Aplikasi web navigasi interaktif multi-lokasi dan multi-tujuan (serupa fitur *multi-stop* pada layanan ride-hailing seperti Grab/Gojek) yang dibangun untuk tugas mata kuliah **Struktur Data**. Aplikasi ini memvisualisasikan perbandingan penentuan urutan rute antara pendekatan **Sesuai Urutan (Sequential)** dan algoritma **Greedy Nearest Neighbor** pada peta 2D/3D yang berfokus otomatis ke area **Kampus ITS Surabaya** (`-7.282356, 112.794925`).
 
 ---
@@ -253,6 +255,16 @@ PETUNJUK MENYEMATKAN DEMO:
 ![Demo Aplikasi Navigasi Multi-Tujuan](docs/demo.gif)
 
 - 📹 **Tautan Video Demo Lengkap:** [Tonton Video Simulasi Interaktif di Sini](https://example.com/ganti-dengan-tautan-video-demo)
+
+---
+
+## 🌍 Deploy ke GitHub Pages
+
+Aplikasi ini sudah dilengkapi workflow GitHub Actions di `.github/workflows/deploy.yml` untuk membangun dan mempublikasikan situs secara otomatis ke **GitHub Pages** (`https://p0hoon.github.io/Aplikasi-Multi-Lokasi/`) pada setiap *push* ke branch `main`.
+
+1. **Pengaturan Awal (sekali saja):** Buka repository di GitHub → **Settings** → **Pages** → pada bagian *Build and deployment*, ubah **Source** menjadi **GitHub Actions**.
+2. **Pantau Proses Deploy:** Buka tab **Actions** pada repository untuk melihat status *workflow* **Deploy to GitHub Pages** hingga berstatus hijau (sukses).
+3. **Akses Aplikasi:** Setelah proses deploy selesai, buka https://p0hoon.github.io/Aplikasi-Multi-Lokasi/ langsung melalui browser.
 
 ---
 
